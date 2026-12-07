@@ -18,6 +18,35 @@ export interface Project {
  */
 export const projects: Project[] = [
   {
+    id: 'talent-view-server-performance',
+    title:
+      'Server Performance on a 5-8M Pageview/Day Page: Slow Tail Cut From Over 1 Second to Under Half a Second',
+    summary:
+      'Talent.com - Found that the job page was slow because of its own server work, not slow backends, then cut CPU and payload per request',
+    company: 'Talent.com',
+    period: '2026',
+    problem:
+      'The job detail page is the most visited page on the site and the one Google crawls most. Its server render was slow, with a slow tail of over a second, and the first byte waited for all of it. The working assumption was that the backend services it calls were slow. Pods were also being evicted after filling their local disk, and nobody knew what was filling it.',
+    solution:
+      'Read 100 production traces before changing anything. The backends answered fast. The page waited longer on each call as its own server got busier, so CPU per render was the latency. Cut the work per request: started independent data fetches in parallel instead of one after another, resolved location and the user session once per request instead of once per caller, and removed feature-flag checks that no longer varied. Sent related jobs to the browser through an allow-list of fields instead of the whole record. Shipped only the translation strings the page reads, with a test that fails if a component reads a string the page no longer ships. Proved the change with a controlled A/B: production builds of before and after, alternating order, against 145 live pages. For the disk, sampled the server fetch cache and found every entry was a per-visitor lookup that should never have been cached, so caching was removed there. Handed the scaling side, where pods run hot before autoscaling reacts, to infrastructure with the data.',
+    outcome:
+      'In production traces after release, the median request went from about 300 ms to about 205 ms and the 90th percentile from over a second to 290 to 410 ms. In the controlled A/B, server CPU per request fell 13% for crawlers and 17% for phones, and every after-run beat every before-run. Related-jobs data sent to the browser fell from 34.7 KB to 19.1 KB on a sample page, and translation data from 57.7 KB to 22.5 KB.',
+    metrics:
+      'p90 over 1 s to under 0.45 s. Median ~300 ms to ~205 ms. Server CPU per request -13% (crawler) and -17% (phone). Translation payload 57.7 KB to 22.5 KB.',
+    stack: [
+      'Next.js',
+      'React Server Components',
+      'Node.js',
+      'TypeScript',
+      'Jaeger',
+      'Kubernetes',
+      'Docker',
+      'Statsig',
+      'next-intl',
+    ],
+    tags: ['Performance', 'Scalability', 'Observability', 'SEO'],
+  },
+  {
     id: 'talent-ci-unit-test-speed',
     title: 'Faster, Trustworthy CI Across a 100-Service Monorepo: A 392-Second Suite Cut to 43',
     summary:
