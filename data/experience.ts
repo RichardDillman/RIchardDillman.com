@@ -70,6 +70,15 @@ export const experiences: Experience[] = [
             projectId: 'talent-postgres-600gb-table',
           },
           {
+            text: 'Proved the job page at 5-8M pageviews/day was slow from its own server CPU, not its backends, then cut CPU per request 13-17% and the slow tail from over 1 second to under half a second',
+            tier: 2,
+            linkedin: false,
+            engineer:
+              'Cut the slow tail of a 5-8M pageviews/day job page from over 1 second to under 0.45 seconds by proving the delay was its own server CPU, not its backends.',
+            metrics: 'p90 over 1 s to under 0.45 s',
+            projectId: 'talent-view-server-performance',
+          },
+          {
             text: 'Measured 45% duplication across job data sources and led a cross-team decision on showing one copy of each job without losing revenue',
             tier: 2,
             linkedin: { line: 'engineer', position: 4 },
