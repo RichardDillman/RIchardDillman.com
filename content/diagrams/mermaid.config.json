@@ -1,0 +1,14 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Inter, -apple-system, Helvetica, Arial, sans-serif",
+    "fontSize": "16px",
+    "background": "#f9f6f1",
+    "primaryColor": "#fcfbf7",
+    "primaryBorderColor": "#e2d9cf",
+    "primaryTextColor": "#132639",
+    "lineColor": "#132639",
+    "textColor": "#132639",
+    "edgeLabelBackground": "#f9f6f1"
+  }
+}

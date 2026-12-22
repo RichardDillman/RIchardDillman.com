@@ -20,7 +20,8 @@
     "generate:resume:engineer": "pnpm check:resume && tsx scripts/generate-resume-pdf.ts Richard-Dillman-Engineer-Resume",
     "generate:resume:all": "pnpm check:resume && tsx scripts/generate-resume-pdf.ts Richard-Dillman-Director-Resume && tsx scripts/generate-resume-pdf.ts Richard-Dillman-Engineer-Resume",
     "test:lhci": "lhci autorun --config=./lighthouse/lighthouserc.js",
-    "test:lhci:production": "lhci autorun --config=./lighthouse/lighthouserc.production.js"
+    "test:lhci:production": "lhci autorun --config=./lighthouse/lighthouserc.production.js",
+    "render:diagrams": "tsx scripts/render-diagrams.ts"
   },
   "dependencies": {
     "@content-collections/core": "^0.11.1",

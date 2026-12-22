@@ -146,7 +146,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           prose-ol:list-decimal prose-ol:pl-6 prose-ol:mb-4
           prose-li:mb-2
           prose-blockquote:border-l-4 prose-blockquote:border-border prose-blockquote:pl-4 prose-blockquote:italic
-          prose-img:rounded-lg prose-img:shadow-md
+          prose-img:rounded-lg prose-img:shadow-md prose-img:mx-auto prose-img:w-full prose-img:max-w-[600px]
         "
           >
             <MDXRemote source={post.content} />
