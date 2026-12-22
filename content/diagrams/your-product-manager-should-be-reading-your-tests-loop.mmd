@@ -1,0 +1,10 @@
+flowchart TD
+    A[Initial user story] --> B[Describe expected behavior in test names]
+    B --> C[Review together]
+    C --> D{Shared understanding?}
+    D -->|No| E[Clarify and refine expectations]
+    E --> B
+    D -->|Yes| F[Agreed specification]
+    F --> G[Verified behavior and living documentation]
+    classDef decision fill:#3c9add,stroke:#3c9add,color:#fcfbf7
+    class D decision

@@ -1,0 +1,190 @@
+---
+title: "Your Product Manager Should Be Reading Your Tests"
+date: "2026-12-22"
+description: "What twenty years of sharing test output taught me about the way engineers and product managers communicate."
+tags: ["testing", "programming", "productivity", "webdev"]
+coverImage: "/images/blog/your-product-manager-should-be-reading-your-tests.webp"
+coverImageAlt: "A pen sketch of a web page on a crumpled napkin, with a modal dialog in the middle. A question mark and arrow point at the modal, and another question mark sits beside its buttons. A coffee cup and a pen lie on the wooden table."
+devToUrl: "https://dev.to/richarddillman/your-product-manager-should-be-reading-your-tests-5eil"
+---
+
+I was recently asked to build a modal dialog.
+
+It's the box that pops up over a webpage, and until you dismiss it, the page behind it is off-limits.
+
+That ought to be a fairly straightforward bit of work on a website that already has several of them. I found what appeared to be a shared modal component, built what I thought was being asked for, and sent the product manager a working version along with a copy of my test output.
+
+We went back and forth on how it behaved. The other modal slid down and faded in when it opened, then slid up and faded out when it closed. Mine didn't. There was nothing in the request that told me it should, and consequently there was nothing in my test output that said it would.
+
+The problem got a little more interesting when we started looking at the other modals on the site. They were independent implementations. They didn't behave the same way. Even the colors, spacing, and fonts were inconsistent.
+
+From the PM's perspective, these were all modals on the same website. Why would they need to specify how a modal should behave? Surely we'd worked that out the first time we built one.
+
+I certainly would have liked to think so.
+
+What started as a request to build a modal eventually became a project to consolidate the ones we already had. We didn't need yet another way of doing something we hadn't managed to do consistently.
+
+## What are we building?
+
+I've been passing my test output to product managers for roughly twenty years. It started when I was paired with a junior PM who was still learning the process and was quite particular about getting his user stories written correctly. We needed some structure for passing information back and forth, and it occurred to me that I was already writing down a description of what I was building. I was just writing it for engineers.
+
+I've done this dozens of times since, and not because I think product managers need to be better at writing specifications. I need to be better at understanding them, too.
+
+On one occasion, I had the whole thing wrong. What the PM was calling a modal was supposed to be an inline div. There was no modal to build.
+
+If you've ever had a conversation about a carousel with somebody who calls it a gallery, and then had them tell you that what they really want is a slideshow, you'll appreciate the problem. Add marquee, slider, and deck to that conversation and we could keep ourselves occupied for the better part of an afternoon.
+
+We can spend the time arguing about which one of us is using the right word, or we can determine whether the images should advance on their own, how many should be visible at a time, and what happens when we get to the last one.
+
+I'm rather particular about what we name things. But it doesn't make much sense to argue over the name until we've agreed on what we're naming.
+
+My grandfather was a shop steward. He used to say:
+
+> Don't point out the problems in somebody else's idea. Instead, put what you think they're saying into your own words and repeat it back to them, in enough detail that the holes become obvious.
+>
+> Take your breaths where the holes are.
+
+Sometimes, as I've discovered, the holes are in my understanding of what they said.
+
+A list of test names is one way of doing exactly what he suggested.
+
+## What I send
+
+Consider a toast notification. It's the little message that appears to tell you something happened and then goes away. There is a surprising amount about its behavior that you and I might be assuming if that's all we have written down.
+
+Where the behavior depends on a particular situation, I like to group the tests under a "When." The heading establishes the context, and the "Must" describes what should happen in that context.
+
+An example of the sort of test output I send:
+
+```text
+Toast component
+  ✓ Must display the supplied message.
+  When type is "success":
+    ✓ Must display a success notification.
+  When type is "error":
+    ✓ Must display an error notification.
+  When type is "info":
+    ✓ Must display an informational notification.
+  ✓ Must disappear after the configured duration.
+  ✓ Must fade out before disappearing.
+  ✓ Must call onClose when dismissed.
+  ✓ Must clear the timer when unmounted.
+```
+
+Now look at that list as a product manager. How long should the toast be visible? We have success, error, and info. Should we have a warning?
+
+
+Now consider the person using it. Can I dismiss it myself? What if I do something that triggers three of these in quick succession?
+
+And back to the engineer. Should that onClose callback happen the moment somebody clicks dismiss, or when the notification has actually disappeared?
+
+These are much easier questions to come up with when you're looking at a description of how the thing behaves. You might not have thought to address any of them when you wrote the original story.
+
+And I might not have thought to ask them, either.
+
+There are some lines in that list that a PM will probably skip over, such as clearing the timer when the component is unmounted. That's fine. Not everything we have to get right as engineers is a product decision.
+
+Suppose we've had that conversation, made some decisions, and implemented and tested what we agreed on. The next time I send the list, it might look more like this:
+
+```text
+Toast component
+  ✓ Must display the supplied message.
+  ✓ Must provide a dismiss button.
+
+  When type is "success":
+    ✓ Must display a success icon.
+  When type is "error":
+    ✓ Must display an error icon.
+  When type is "info":
+    ✓ Must display an informational icon.
+  When type is "warning":
+    ✓ Must display a warning icon.
+
+  When no duration is supplied:
+    ✓ Must dismiss automatically after five seconds.
+  When a duration is supplied:
+    ✓ Must dismiss automatically after the configured duration.
+  When the user clicks dismiss:
+    ✓ Must begin dismissal without waiting for the timer.
+  When dismissed:
+    ✓ Must fade out before disappearing.
+    ✓ Must call onClose once after disappearing.
+
+  When another notification arrives while one is visible:
+    ✓ Must queue the new notification.
+  When the current notification is dismissed:
+    ✓ Must display any queued notifications in arrival order.
+
+  When unmounted:
+    ✓ Must clear the timer.
+```
+
+Now go back and look at the original list. We haven't just added more tests. We've made decisions that neither of us had made when the user story was written.
+
+I don't necessarily need to have built the toast to have this conversation. Sometimes I can write that same list with the PM while we're discussing the feature. It just hasn't got any check marks yet. Other times it makes more sense to build a small component and give them something to look at along with the list.
+
+I would not embark on a project to refactor all of our modals on the strength of my interpretation of a user story. There's a rather considerable difference in the cost of being wrong.
+
+![A loop: the initial user story becomes expected behavior written as test names, which you review together. If there is no shared understanding, clarify and refine the expectations and rewrite the test names. Once there is, it becomes the agreed specification, then verified behavior and living documentation.](/images/blog/diagrams/your-product-manager-should-be-reading-your-tests-loop.webp)
+
+## Write the test name as though somebody is going to read it
+
+If I'm going to ask my product manager to read my test output, the least I can do is give them something they can read.
+
+I start my test names with the word "Must." Much like the way I write [commit messages](/blog/how-to-write-a-readable-commit-message), I'm trying to get myself into the habit of writing a particular kind of sentence. In this case, I'm describing an obligation that the software has to fulfill.
+
+Those of you familiar with Behavior-Driven Development (BDD) will recognize much of this. In his 2006 article [Introducing BDD](https://dannorth.net/blog/introducing-bdd/), Dan North describes a utility written by Chris Stevenson called AgileDox, which produced readable sentences from JUnit test names. North also discusses the convention of starting each test name with "Should," where I happen to use "Must." I'm not suggesting you adopt a new development methodology here. I'm suggesting you take something you're probably already producing and share it with somebody who probably isn't seeing it.
+
+Some examples:
+
+- `renders correctly`
+- `handles close`
+- `visible state is false`
+
+What exactly am I to take away from those?
+
+Consider the difference between `Must fade out when visible state is false` and `Must fade out before disappearing.` The first one requires you to know something about how I implemented the component. The second describes something anybody can observe.
+
+I should know the difference between those two things, and I had better be testing the one I've elected to put in the name. Changing the name of the test doesn't magically improve its assertion.
+
+It's perfectly possible to write a test called `Must disappear after the configured duration` that passes without ever demonstrating that the toast disappears. The test runner isn't going to read your sentence and check that you have actually done what you said you were doing.
+
+The name is a promise. The assertion is supposed to be the proof.
+
+## It gets easier, and therein lies another problem
+
+One of the things I've noticed is that as a PM and I get used to working this way, the questions I tend to ask start getting answered in the user stories. And the more frequently we work together, the better I get at understanding what was intended.
+
+I've occasionally seen that extend to the rest of a team, but in my experience it's primarily been a relationship between a PM and an engineer.
+
+After a while, the stories can start getting shorter again.
+
+This is understandable. We've worked together on enough things that they know what I mean and I know what they mean. We don't have to spend as much time writing it all out anymore.
+
+Or do we?
+
+Somebody else is going to work on this component. They won't have been party to any of those conversations. They won't know which of the decisions we made were deliberate and which were just things I happened to do while building it.
+
+This is one of the reasons I want the behavior documented in the tests, even when the two of us no longer need the list in order to communicate.
+
+It also matters when I approach a ticket. If I'm only concerned with the widget in front of me, I can build a perfectly good modal that looks and behaves exactly as my PM and I agreed it should. We can close the ticket.
+
+But I've left the company with one more independently implemented modal. I've completed my task and added to the problem.
+
+## It's also documentation
+
+The interesting thing about a well-named test is that the work involved in describing the behavior isn't work you have to do again when somebody asks you to document it.
+
+Before we agree on the behavior, the names are my proposed specification. Once we agree, they're the statements I want the tests to verify. Later on, another engineer can run those tests to see what behavior we have committed to preserving.
+
+A wiki page can be wrong for years without anybody noticing. If I change the behavior covered by a meaningful test, I've at least given myself a mechanism by which I'm liable to be told that something has changed.
+
+I'm not suggesting this is all the documentation you'll ever need. Nor does a passing test tell us that we agreed on the right behavior in the first place. Somebody still needs to make those decisions, and we still need to test them adequately.
+
+But we have, as a byproduct of writing our tests, a document that can be useful to somebody who would otherwise never look at them.
+
+The next time you build something, stop for a few minutes and read the output of your tests. Could somebody who doesn't know how you wrote the code understand what it does? If not, consider fixing the names.
+
+Send the list to the person who asked you to build it.
+
+Ask what's missing.
