@@ -29,6 +29,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const ogImageUrl = `/api/og?title=${encodeURIComponent(post.title)}&description=${encodeURIComponent(post.description || 'Technical writing on engineering and web development')}`;
+  // Prefer the post's own cover. The generated image is the fallback for posts without one.
+  const ogImage = post.coverImage
+    ? { url: post.coverImage, alt: post.coverImageAlt || post.title }
+    : { url: ogImageUrl, width: 1200, height: 630, alt: post.title };
 
   return {
     title: `${post.title} | Richard Dillman`,
@@ -38,14 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: post.description || post.title,
       url: `https://richarddillman.com/blog/${post.slug}`,
       siteName: 'Richard Dillman',
-      images: [
-        {
-          url: ogImageUrl,
-          width: 1200,
-          height: 630,
-          alt: post.title,
-        },
-      ],
+      images: [ogImage],
       locale: 'en_US',
       type: 'article',
       publishedTime: post.date,
@@ -56,7 +53,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: 'summary_large_image',
       title: post.title,
       description: post.description || post.title,
-      images: [ogImageUrl],
+      images: [ogImage.url],
     },
   };
 }

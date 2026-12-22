@@ -1,5 +1,10 @@
-import { ImageResponse } from '@vercel/og';
+import { ImageResponse } from 'next/og';
 import { NextRequest } from 'next/server';
+
+// Edge runtime: on the Node runtime the deployed function could not load Next's bundled
+// @vercel/og/index.node.js (ERR_MODULE_NOT_FOUND in Vercel logs, Dec 2026), so every
+// /api/og request returned 500 and link previews fell back to other images on the page.
+export const runtime = 'edge';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
